@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bài 1.3. Những vấn đề chung của học máy</title>
-<meta name="claude:search" content="Khóa học e-learning tương tác bằng tiếng Việt cho Chương 1, Tổng quan về AI và học máy, học phần Trí tuệ nhân tạo trong Cơ điện tử. Gồm 4 bài, mỗi bài một tiết: slide lý thuyết tự chạy có thuyết minh giọng đọc, bài tập sắp xếp, phân loại và tính chỉ số, rồi bài kiểm tra trắc nghiệm; đạt yêu cầu mới mở bài tiếp theo. Có lưu tiến độ và bảng theo dõi cho giảng viên, giống một khóa học LMS hay Moodle thu nhỏ.">
+<meta name="claude:search" content="Khóa học e-learning tương tác bằng tiếng Việt cho Chương 1, Tổng quan về AI và học máy, học phần Trí tuệ nhân tạo trong Cơ điện tử. Gồm 4 bài, mỗi bài một tiết: slide lý thuyết tự chạy có thuyết minh giọng đọc, bài kiểm tra trắc nghiệm để ôn luyện kiến thức, rồi bài tập vận dụng (sắp xếp, phân loại, tính chỉ số); đạt kiểm tra và xong bài tập mới mở bài tiếp theo. Có lưu tiến độ và bảng theo dõi cho giảng viên, giống một khóa học LMS hay Moodle thu nhỏ.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -571,12 +571,12 @@ function pageView(l){
   const last=k===n-1;
   $('stage').innerHTML=`<div class="pgbar"><div class="ctl"><button id="prev" ${k===0?'disabled':''}>← Trang trước</button><button id="play" class="main">▶ Nghe trang này</button><button id="next" ${last?'disabled':''}>Trang tiếp →</button><span class="sp"></span><span class="small mute">Trang ${k+1}/${n} · mục ${l.sec}</span></div>
   <div class="prog"><i id="pb"></i></div>
-  ${s.seen>=n?`<div><button class="main" id="toEx">Đã đọc hết phần lý thuyết → Làm bài tập</button></div>`:''}</div>
+  ${s.seen>=n?`<div><button class="main" id="toEx">Đã đọc hết phần lý thuyết → Làm bài kiểm tra</button></div>`:''}</div>
   <div class="pgwrap"><img src="trang/${pg.id}.webp" alt="Trang ${k+1} giáo trình, mục ${l.sec}"></div>`;
   const go=d=>{stopVoice();view.idx+=d;pageView(l);$('stage').scrollIntoView({block:'start'})};
   $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-  $('toEx')?.addEventListener('click',()=>{stopVoice();view.stage='ex';openLesson(l.id)});
-  if(s.seen>=n){const b=app.querySelector('[data-st="ex"]');if(b){b.removeAttribute('disabled');b.lastChild.textContent=b.lastChild.textContent.replace(' (khóa)','')}}
+  $('toEx')?.addEventListener('click',()=>{stopVoice();view.stage='quiz';openLesson(l.id)});
+  if(s.seen>=n){const b=app.querySelector('[data-st="quiz"]');if(b){b.removeAttribute('disabled');b.lastChild.textContent=b.lastChild.textContent.replace(' (khóa)','')}}
   $('play').onclick=()=>{
     if(pgAud&&!pgAud.paused){pgAud.pause();$('play').textContent='▶ Nghe tiếp';return}
     if(!pgAud){pgAud=new Audio('giong/'+pg.id+'.mp3');
@@ -593,7 +593,8 @@ let view={les:null,stage:'slides',idx:0,playing:false};
 const cyrb=(str,seed=2027)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
 const GVH=['1e2k8iue7fq'];
 const isGV=()=>!!P.mssv&&GVH.includes(cyrb(hvKey(P.mssv)));
-function unlocked(i){return i===1||preview||isGV()||!!LP(i-1).passed}
+const DONE=s=>!!s.passed&&!!s.ex;
+function unlocked(i){return i===1||preview||isGV()||DONE(LP(i-1))}
 function route(){
   preview=isGV();
   stopVoice();
@@ -621,7 +622,7 @@ function home(){
     if(!c[3])return `<div class="lb soon" title="Sắp có"><span class="ic"></span>${name}</div>`;
     const id=bi+1,s=LP(id),u=unlocked(id)&&P.name;
     if(!u)return `<div class="lb lock" title="${P.name?'Cần đạt bài trước':'Nhập họ tên để bắt đầu'}"><span class="ic">${lk}</span>${name}</div>`;
-    return `<a class="lb ${s.passed?'done':''}" href="#bai-${id}"><span class="ic">${s.passed?'✓':''}</span>${name}</a>`}).join('')}</div></section>`).join('')}</div>
+    return `<a class="lb ${DONE(s)?'done':''}" href="#bai-${id}"><span class="ic">${DONE(s)?'✓':''}</span>${name}</a>`}).join('')}</div></section>`).join('')}</div>
   </div>`;
   $('stu')?.addEventListener('submit',e=>{e.preventDefault();const nm=$('nm').value.trim(),ms=$('ms').value.trim();if(!nm)return;const o=hvAll()[hvKey(ms)];P=o?Object.assign(blank(),o):blank();P.name=nm;P.mssv=ms;save();home();$('who').textContent=`${P.name} · ${P.mssv}`});
   $('chg')?.addEventListener('click',()=>{P=blank();save();home();$('who').textContent=''});
@@ -630,9 +631,9 @@ function home(){
 /* ---------- trang bài học ---------- */
 function openLesson(i){
   const l=L[i-1],s=LP(i);
-  if(view.les!==i){view={les:i,stage:s.seen>=l.slides.length?(s.ex?'quiz':'ex'):'slides',idx:Math.min(s.seen,l.slides.length-1),playing:false}}
+  if(view.les!==i){view={les:i,stage:s.seen>=l.slides.length?(s.passed?'ex':'quiz'):'slides',idx:Math.min(s.seen,l.slides.length-1),playing:false}}
   const slidesDone=s.seen>=l.slides.length;
-  const stg=[['slides','Lý thuyết',slidesDone,true],['ex','Bài tập',s.ex,slidesDone||preview],['quiz','Kiểm tra',s.passed,(slidesDone&&s.ex)||preview]];
+  const stg=[['slides','Lý thuyết',slidesDone,true],['quiz','Kiểm tra',s.passed,slidesDone||preview],['ex','Bài tập',s.ex,(slidesDone&&s.passed)||preview]];
   app.innerHTML=`<div class="wrap"><a href="../index.html" class="small mute">← Danh sách bài</a>
   <h1 style="margin-top:8px;font-size:clamp(26px,3.4vw,38px)">Bài 1.${l.id}. ${l.title}</h1>
   <div class="steps">${stg.map(([k,n,ok,en])=>`<button data-st="${k}" class="${ok?'ok':''}" aria-current="${view.stage===k}" ${en?'':'disabled'}><span class="ck">${ok?'✓':''}</span>${n}${en?'':' (khóa)'}</button>`).join('')}</div>
@@ -649,12 +650,12 @@ function slideView(l){
   <div class="ctl"><button id="prev" ${k===0?'disabled':''}>← Trước</button><button id="play" class="main">${view.playing?'Tạm dừng':s.seen>k?'Nghe lại':'▶ Phát thuyết minh'}</button><button id="next" ${(s.seen>k||preview)&&k<n-1?'':'disabled'}>Tiếp →</button>
   <span class="sp"></span><div class="dots">${l.slides.map((_,j)=>`<span class="${j<s.seen?'seen':''} ${j===k?'cur':''}"></span>`).join('')}</div>
   <label class="small mute" style="display:flex;gap:6px;align-items:center">Giọng đọc <select id="vm" style="width:auto;max-width:16em;min-height:36px"></select></label></div>
-  ${s.seen>=n?`<div><button class="main" id="toEx">Đã xem hết slide → Làm bài tập</button></div>`:''}</div>`;
+  ${s.seen>=n?`<div><button class="main" id="toEx">Đã xem hết slide → Làm bài kiểm tra</button></div>`:''}</div>`;
   fillVoices();
   $('vm').onchange=e=>{voiceMode=e.target.value;try{localStorage.setItem(KEY+'-voice',voiceMode)}catch(_){}};
   $('prev').onclick=()=>{stopVoice();view.playing=false;view.idx--;slideView(l)};
   $('next').onclick=()=>{stopVoice();view.playing=false;view.idx++;slideView(l)};
-  $('toEx')?.addEventListener('click',()=>{view.stage='ex';openLesson(l.id)});
+  $('toEx')?.addEventListener('click',()=>{view.stage='quiz';openLesson(l.id)});
   $('play').onclick=()=>{if(view.playing){stopVoice();view.playing=false;slideView(l);return}view.playing=true;run(l)};
   if(view.playing)run(l);
 }
@@ -676,14 +677,15 @@ const vn=(v,d=2)=>v.toFixed(d).replace('.',',');
 function partDone(l,p){
   const s=LP(l.id);s.exp=s.exp||[];if(!s.exp.includes(p))s.exp.push(p);
   $('st'+p).innerHTML='<b class="y0">✓ Hoàn thành bài này.</b>';$('pt'+p).classList.add('pdone');
-  if(s.exp.length>=l.ex.length&&!s.ex){s.ex=true;save();$('exAll').innerHTML=`<div class="result pass"><h3>Hoàn thành bài tập</h3><p style="margin:0 0 10px">Đã làm xong ${l.ex.length} bài. Có thể làm bài kiểm tra.</p><button class="main" id="toQ">Làm bài kiểm tra →</button></div>`;$('toQ').onclick=()=>{view.stage='quiz';openLesson(l.id)};app.querySelector('[data-st="quiz"]')?.removeAttribute('disabled');const b=app.querySelector('[data-st="ex"]');if(b){b.classList.add('ok');b.querySelector('.ck').textContent='✓'}}
+  if(s.exp.length>=l.ex.length&&!s.ex){s.ex=true;save();const nxt=L[l.id];$('exAll').innerHTML=`<div class="result pass"><h3>Hoàn thành bài tập</h3><p style="margin:0 0 10px">Đã làm xong ${l.ex.length} bài. ${s.passed?(nxt?`Bài 1.${nxt.id} đã được mở.`:'Hoàn thành Chương 1.'):'Cần đạt bài kiểm tra để mở bài tiếp theo.'} Bấm <b>Nộp bài</b> để gửi điểm cho giảng viên.</p><div class="ctl">${s.passed&&nxt?`<a class="btn main" href="#bai-${nxt.id}">Sang bài 1.${nxt.id} →</a>`:''}<a class="btn" href="#">Về danh sách bài</a></div></div>`;renderNop(l);const b=app.querySelector('[data-st="ex"]');if(b){b.classList.add('ok');b.querySelector('.ck').textContent='✓'}}
   else save();
 }
 function exView(l){
   const s=LP(l.id);
-  $('stage').innerHTML=`<div class="pane"><h2>Bài tập</h2><div id="exAll">${s.ex?'<p class="y0">Đã hoàn thành bài tập trước đó. Có thể luyện lại.</p>':''}</div>
+  $('stage').innerHTML=`<div class="pane"><h2>Bài tập vận dụng</h2><div id="nopbox"></div><div id="exAll">${s.ex?'<p class="y0">Đã hoàn thành bài tập trước đó. Có thể luyện lại.</p>':''}</div>
   ${l.ex.map((p,i)=>`<section class="part${(s.exp||[]).includes(i)?' pdone':''}" id="pt${i}"><h3>Bài ${i+1}. ${p.t}</h3><p class="mute small">${p.d}</p><div id="pb${i}"></div><p id="st${i}" aria-live="polite" style="margin:10px 0 0">${(s.exp||[]).includes(i)?'<span class="y0">Đã hoàn thành trước đó.</span>':''}</p></section>`).join('')}</div>`;
   l.ex.forEach((p,i)=>({order:exOrder,cls:exCls,cm:exCm})[p.k](l,p,i));
+  renderNop(l);
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
@@ -725,7 +727,7 @@ function renderNop(l){
   if(!s.tries){box.innerHTML='';return}
   if(isGV()){box.innerHTML='<p class="small mute" style="margin:12px 0">Tài khoản giảng viên: điểm không gửi về bảng điểm.</p>';return}
   const d=(Math.round(s.best*100)/10).toLocaleString('vi-VN');
-  box.innerHTML=`<div class="card" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:12px 0"><div><b>Điểm cao nhất: ${d}/10</b> <span class="mute small">(sau ${s.tries} lần làm)</span><div class="small mute" id="nopst">${s.sent?`Đã nộp ${s.sent.d}/10 lúc ${s.sent.t}. Có thể nộp lại khi có điểm cao hơn.`:'Chưa nộp điểm bài này cho giảng viên.'}</div></div><span class="sp" style="flex:1"></span><button class="main" id="nop">Nộp bài</button></div>`;
+  box.innerHTML=`<div class="card" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:12px 0"><div><b>Điểm cao nhất: ${d}/10</b> <span class="mute small">(sau ${s.tries} lần làm)</span><div class="small mute" id="nopst">${s.sent?`Đã nộp ${s.sent.d}/10 lúc ${s.sent.t}. Có thể nộp lại khi có điểm cao hơn.`:'Chưa nộp điểm bài này cho giảng viên.'}${s.ex?'':' Nên nộp sau khi làm xong bài tập vận dụng.'}</div></div><span class="sp" style="flex:1"></span><button class="main" id="nop">Nộp bài</button></div>`;
   $('nop').onclick=async()=>{
     const st=$('nopst');
     if(!SHEET_URL){st.textContent='Giảng viên chưa gắn nơi nhận điểm, chưa nộp được.';return}
@@ -749,11 +751,12 @@ function quizView(l){
       const r=q.opts[pick[n]].ok;if(r)ok++;$('fb'+n).innerHTML=`<b class="${r?'y0':'y1'}">${r?'Đúng.':'Sai.'}</b> ${q.e}`});
     const sc=ok/qs.length,pass=sc>=PASS-1e-9;s.tries++;s.best=Math.max(s.best,sc);if(pass)s.passed=true;save();renderNop(l);
     const nxt=L[l.id];
-    $('res').innerHTML=`<div class="result ${pass?'pass':''}"><h3>${pass?'Đạt':'Chưa đạt'}: ${ok}/${qs.length} câu (${Math.round(sc*100)}%)</h3><p style="margin:0 0 10px">${pass?(nxt?`Bài 1.${nxt.id} đã được mở.`:'Hoàn thành phần lý thuyết Chương 1.'):`Cần từ ${PASS*100}% trở lên. Xem lại phần lý thuyết rồi làm lại; lần sau sẽ có bộ câu hỏi khác.`}</p>
-    <div class="ctl">${pass&&nxt?`<a class="btn main" href="#bai-${nxt.id}">Sang bài 1.${nxt.id} →</a>`:''}<button type="button" id="rt">Làm lại bài kiểm tra</button><a class="btn" href="#">Về danh sách bài</a></div></div>`;
-    $('rt').onclick=()=>quizView(l);$('sub').disabled=true;
+    $('res').innerHTML=`<div class="result ${pass?'pass':''}"><h3>${pass?'Đạt':'Chưa đạt'}: ${ok}/${qs.length} câu (${Math.round(sc*100)}%)</h3><p style="margin:0 0 10px">${pass?(s.ex?(nxt?`Bài 1.${nxt.id} đã được mở.`:'Hoàn thành Chương 1.'):'Tiếp theo: làm bài tập vận dụng. Hoàn thành bài tập sẽ mở bài tiếp theo.'):`Cần từ ${PASS*100}% trở lên. Xem lại phần lý thuyết rồi làm lại; lần sau sẽ có bộ câu hỏi khác.`}</p>
+    <div class="ctl">${pass&&!s.ex?`<button type="button" class="main" id="toB">Làm bài tập vận dụng →</button>`:''}${pass&&s.ex&&nxt?`<a class="btn main" href="#bai-${nxt.id}">Sang bài 1.${nxt.id} →</a>`:''}<button type="button" id="rt">Làm lại bài kiểm tra</button><a class="btn" href="#">Về danh sách bài</a></div></div>`;
+    $('rt').onclick=()=>quizView(l);$('toB')?.addEventListener('click',()=>{view.stage='ex';openLesson(l.id)});$('sub').disabled=true;
     $('res').scrollIntoView({block:'start',behavior:'smooth'});
     app.querySelectorAll('[data-st="quiz"]').forEach(b=>{if(pass){b.classList.add('ok');b.querySelector('.ck').textContent='✓'}});
+    if(pass){const b=app.querySelector('[data-st="ex"]');if(b){b.removeAttribute('disabled');b.lastChild.textContent=b.lastChild.textContent.replace(' (khóa)','')}}
   };
 }
 
